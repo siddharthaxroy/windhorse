@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="wave">
+<head>
+  <meta charset="utf-8">
+  <!-- Only this app's own files may run, and only GitHub may be contacted. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3f66">
+  <meta name="referrer" content="no-referrer">
+  <title>Windhorse</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view scene" aria-label="Home">
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="home-column">
+        <h1>Windhorse</h1>
+        <p>What will you practise?</p>
+        <div id="sections" class="sections"></div>
+      </div>
+    </section>
+
+    <!-- QUIET BELL: SIT -->
+    <section id="view-sit" class="view scene" aria-label="Sit" hidden>
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="sit-column">
+        <div class="ring">
+          <div id="ring-art" aria-hidden="true"></div>
+          <div class="ring-text">
+            <div id="clock" class="clock" role="timer">20:00</div>
+            <div id="clock-label" class="clock-label"></div>
+          </div>
+        </div>
+
+        <div id="panel-idle" class="panel">
+          <div id="recover" class="notice" hidden>
+            <p id="recover-text"></p>
+            <div class="row">
+              <button id="recover-full" class="btn"></button>
+              <button id="recover-seen" class="btn"></button>
+              <button id="recover-discard" class="btn quiet">Discard</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <button id="minus" class="round" aria-label="One minute less">−</button>
+            <div id="presets" class="chips" role="group" aria-label="Length of the sit"></div>
+            <button id="plus" class="round" aria-label="One minute more">+</button>
+          </div>
+          <label class="inline">Interval bell
+            <select id="interval"></select>
+          </label>
+          <button id="begin" class="btn primary big">Begin</button>
+        </div>
+
+        <div id="panel-running" class="panel" hidden>
+          <p id="audio-warning" class="notice" hidden>The bell could not be played. Check the volume and try the bell in Settings.</p>
+          <div class="row">
+            <button id="pause" class="btn big">Pause</button>
+            <button id="end" class="btn big">End</button>
+          </div>
+        </div>
+
+        <div id="panel-done" class="panel" hidden>
+          <label class="stack">A note on this sit (optional)
+            <textarea id="note" rows="3" maxlength="2000"></textarea>
+          </label>
+          <div class="row">
+            <button id="done" class="btn primary big">Done</button>
+            <button id="discard" class="btn quiet">Discard this sit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIET BELL: JOURNAL -->
+    <section id="view-journal" class="view page" aria-label="Journal" hidden>
+      <h1>Journal</h1>
+      <div id="periods" class="chips" role="group" aria-label="Period"></div>
+      <p id="journal-empty" class="muted" hidden>No sits in this period yet.</p>
+      <div id="journal-body">
+        <dl id="tiles" class="tiles"></dl>
+
+        <h2 id="chart-title"></h2>
+        <div id="chart" class="chart"></div>
+        <details>
+          <summary>Show as a table</summary>
+          <table id="chart-table"></table>
+        </details>
+
+        <h2>Sits of at least…</h2>
+        <table id="thresholds" class="bars"></table>
+        <label class="inline">Your own length
+          <input id="custom-threshold" type="number" min="1" max="1440" step="1" inputmode="numeric"> min
+        </label>
+
+        <h2>All sits</h2>
+        <ul id="history" class="history"></ul>
+        <div class="row">
+          <button id="more" class="btn quiet">Show more</button>
+          <button id="export" class="btn quiet">Download as CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIET BELL: REFLECTIONS -->
+    <section id="view-reflections" class="view page" aria-label="Reflections" hidden>
+      <h1>Reflections</h1>
+      <p id="summary-hint" class="muted">Your summary of your meditation experience. Come back and change it whenever you like.</p>
+      <textarea id="summary" aria-label="Summary of my meditation experience" aria-describedby="summary-hint"></textarea>
+      <p id="summary-status" class="muted" role="status"></p>
+    </section>
+
+    <!-- IRON LOTUS -->
+    <section id="view-strength" class="view page" aria-label="Log an exercise" hidden>
+        <h1>Iron Lotus</h1>
+        <form id="strength-form">
+          <label class="stack">Exercise
+            <input id="strength-name" type="text" list="exercise-names" maxlength="80" pattern=".*\S.*" title="Enter the name of the exercise" autocomplete="off" required>
+          </label>
+          <datalist id="exercise-names"></datalist>
+          <div class="fields">
+          <label class="stack">Sets
+            <input id="strength-sets" type="number" min="1" max="1000" step="1" inputmode="numeric" required>
+          </label>
+          <label class="stack">Total reps
+            <input id="strength-reps" type="number" min="1" max="100000" step="1" inputmode="numeric" required>
+          </label>
+          <label class="stack"><span>Weight, <span data-unit="weight"></span> (optional)</span>
+            <input id="strength-weight" type="number" min="0" max="5000" step="any" inputmode="decimal">
+          </label>
+          <label class="stack">Date
+            <input id="strength-day" type="date" required>
+          </label>
+          </div>
+          <label class="stack">Note (optional)
+            <textarea id="strength-note" rows="2" maxlength="2000"></textarea>
+          </label>
+          <div class="row">
+            <button id="strength-save" class="btn primary big"></button>
+            <button id="strength-cancel" type="button" class="btn" hidden>Cancel</button>
+            <button id="strength-delete" type="button" class="btn quiet" hidden>Delete</button>
+          </div>
+          <p id="strength-status" class="muted" role="status"></p>
+        </form>
+        <div id="strength-today" hidden>
+          <h2>Today</h2>
+          <ul id="strength-today-list" class="history"></ul>
+        </div>
+      </section>
+
+    <!-- CLOUD PATH -->
+    <section id="view-run" class="view page" aria-label="Log a run" hidden>
+        <h1>Cloud Path</h1>
+        <form id="run-form">
+          <div id="run-kinds" class="chips" role="group" aria-label="Kind of run"></div>
+          <div class="fields">
+          <label class="stack">Minutes
+            <input id="run-min" type="number" min="0" max="6000" step="1" inputmode="numeric">
+          </label>
+          <label class="stack">Seconds
+            <input id="run-sec" type="number" min="0" max="59" step="1" inputmode="numeric">
+          </label>
+          <label class="stack"><span>Distance, <span data-unit="distance"></span></span>
+            <input id="run-distance" type="number" min="0" max="1000" step="any" inputmode="decimal">
+          </label>
+          <label class="stack">Calories, kcal (optional)
+            <input id="run-calories" type="number" min="0" max="50000" step="1" inputmode="numeric">
+          </label>
+          </div>
+          <div id="treadmill-fields" class="fields">
+          <label class="stack"><span>Speed, <span data-unit="speed"></span></span>
+            <input id="run-speed" type="number" min="0" max="60" step="any" inputmode="decimal">
+          </label>
+          <label class="stack">Incline, % (optional)
+            <input id="run-incline" type="number" min="0" max="50" step="any" inputmode="decimal">
+          </label>
+            <p class="muted">Enter speed or distance and the other is worked out from your time.</p>
+          </div>
+          <label class="stack">Date
+            <input id="run-day" type="date" required>
+          </label>
+          <label class="stack">Note (optional)
+            <textarea id="run-note" rows="2" maxlength="2000"></textarea>
+          </label>
+          <div class="row">
+            <button id="run-save" class="btn primary big"></button>
+            <button id="run-cancel" type="button" class="btn" hidden>Cancel</button>
+            <button id="run-delete" type="button" class="btn quiet" hidden>Delete</button>
+          </div>
+          <p id="run-status" class="muted" role="status"></p>
+        </form>
+        <div id="run-today" hidden>
+          <h2>Today</h2>
+          <ul id="run-today-list" class="history"></ul>
+        </div>
+      </section>
+
+    <!-- IRON LOTUS AND CLOUD PATH: JOURNAL -->
+    <section id="view-records" class="view page" aria-label="Journal" hidden>
+      <h1 id="rec-title"></h1>
+      <div id="rec-periods" class="chips" role="group" aria-label="Period"></div>
+      <div id="rec-kinds" class="chips" role="group" aria-label="Kind of run"></div>
+      <p id="rec-empty" class="muted" hidden>Nothing logged in this period yet.</p>
+      <div id="rec-body">
+        <dl id="rec-tiles" class="tiles"></dl>
+        <h2 id="rec-chart-title"></h2>
+        <div id="rec-chart" class="chart"></div>
+        <details>
+          <summary>Show as a table</summary>
+          <table id="rec-chart-table"></table>
+        </details>
+        <div id="rec-exercises-part">
+          <h2>By exercise</h2>
+          <table id="rec-exercises"></table>
+        </div>
+        <h2>All entries</h2>
+        <p class="muted">Tap an entry to change or delete it.</p>
+        <ul id="rec-history" class="history"></ul>
+        <div class="row">
+          <button id="rec-more" class="btn quiet">Show more</button>
+          <button id="rec-export" class="btn quiet">Download as CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view page" aria-label="Settings" hidden>
+      <h1>Settings</h1>
+
+      <h2>Appearance</h2>
+      <div id="themes" class="chips" role="group" aria-label="Theme"></div>
+
+      <h2>Units</h2>
+      <div id="units" class="chips" role="group" aria-label="Units"></div>
+
+      <h2>Quiet Bell sound</h2>
+      <label class="stack">Sound <select id="voice"></select></label>
+      <label class="stack">Volume <input id="volume" type="range" min="0.05" max="1" step="0.05"></label>
+      <button id="try-bell" class="btn">Ring the bell</button>
+
+      <h2>During a sit</h2>
+      <label class="check"><input id="keep-awake" type="checkbox"> Keep the screen on</label>
+      <p class="muted">Off saves battery: the screen locks as usual and the bell plays as background audio.</p>
+
+      <h2>Sync between devices</h2>
+      <div id="sync-off">
+        <p class="muted">Your journal is encrypted on this device, then stored in a secret gist in your GitHub account. The README has step-by-step instructions.</p>
+        <form id="sync-form">
+          <label class="stack">GitHub token (Gists permission only)
+            <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+          </label>
+          <label class="stack">Passphrase (12 characters or more, the same on every device)
+            <input id="passphrase" type="password" autocomplete="off" minlength="12" required>
+          </label>
+          <label class="stack">Sync ID (only if your other device's journal isn't found)
+            <input id="gist-id" type="text" autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{20,40}">
+          </label>
+          <button id="connect" class="btn primary">Connect</button>
+        </form>
+      </div>
+      <div id="sync-on" hidden>
+        <p>Sync ID: <code id="sync-id"></code></p>
+        <div class="row">
+          <button id="sync-now" class="btn">Sync now</button>
+          <button id="disconnect" class="btn quiet">Disconnect this device</button>
+        </div>
+      </div>
+      <p id="sync-status" class="muted" role="status"></p>
+
+      <p id="credit" class="credit">Application developed by Siddhartha Roy</p>
+    </section>
+  </main>
+
+  <nav id="nav" aria-label="Main">
+  </nav>
+
+  <dialog id="dialog">
+    <p id="dialog-text"></p>
+    <textarea id="dialog-note" rows="4" maxlength="2000" aria-label="Note" hidden></textarea>
+    <div id="dialog-buttons" class="row"></div>
+  </dialog>
+
+  <audio id="audio" preload="auto"></audio>
+</body>
+</html>

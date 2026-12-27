@@ -1,0 +1,11 @@
+{
+  "name": "windhorse",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Meditation, strength training and running, with journals and statistics. No dependencies.",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  }
+}
